@@ -4,6 +4,8 @@ app.use(express.json());
 
 const posts = [];
 let nextId = 1;
+const comments = [];
+let nextCommentId = 1;
 
 app.post("/posts", (req, res) => {
   const post = {
@@ -40,6 +42,23 @@ app.delete("/posts/:id", (req, res) => {
   res.json(deleted);
 });
 
+app.post("/posts/:id/comments", (req, res) => {
+  const post = posts.find((p) => p.id === Number(req.params.id));
+  if (!post) return res.status(404).json({ error: "Post not found" });
+  const comment = {
+    id: nextCommentId++,
+    postId: post.id,
+    text: req.body.text,
+  };
+  comments.push(comment);
+  res.status(201).json(comment);
+});
+
+app.get("/posts/:id/comments", (req, res) => {
+  const post = posts.find((p) => p.id === Number(req.params.id));
+  if (!post) return res.status(404).json({ error: "Post not found" });
+  res.json(comments.filter((c) => c.postId === post.id));
+});
 app.listen(3000, () => {
   console.log("Server running on http://localhost:3000");
 });
